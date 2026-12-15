@@ -188,7 +188,7 @@ exit node es más simple y protege todas las apps, así que se recomienda esa.
 ## Seguridad y consejos
 - Mantén actualizado el equipo de casa, el router y las apps.
 - Usa contraseñas fuertes en el router y en el panel de wg-easy.
-- Desconfigura/borrar del panel los clientes (celulares) que pierdas.
+- Borra del panel los clientes (celulares) que pierdas.
 - El equipo de casa debe estar **siempre encendido** y sin modo suspensión.
 - Revisa el contrato de tu proveedor: algunos prohíben "servidores" en planes
   residenciales (en la práctica, uso personal casi nunca es problema).
