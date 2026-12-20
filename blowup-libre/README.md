@@ -11,6 +11,19 @@ Coach de viralidad gratis y de código abierto para TikTok, Reels y Shorts (alte
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind 4 + `@google/genai` + Neon (`@neondatabase/serverless`). Desplegable en Vercel.
 
+## Conectar TikTok (como Blow Up)
+
+La pestaña Perfil tiene **“Conectar con TikTok”** (Login Kit + Display API oficiales, solo lectura). Con la cuenta conectada se leen el perfil, las estadísticas (seguidores, likes, videos) y los últimos 40 videos con vistas, likes, comentarios y compartidos. Además se mandan a Gemini las portadas de los videos con más vistas.
+
+1. Crea una app en https://developers.tiktok.com (*Manage apps → Connect an app*).
+2. Agrega los productos **Login Kit** y **Display API**, con los scopes `user.info.basic`, `user.info.profile`, `user.info.stats` y `video.list`.
+3. En Login Kit registra el Redirect URI: `https://blowup-libre.vercel.app/api/tiktok/callback`.
+4. Llena URL de la web, términos (`/terminos`) y privacidad (`/privacidad`). Ya vienen incluidas en la app.
+5. Copia **Client key** y **Client secret** a Vercel como `TIKTOK_CLIENT_KEY` y `TIKTOK_CLIENT_SECRET` (opcional: `TIKTOK_REDIRECT_URI`).
+6. Mientras la app no esté aprobada por TikTok, funciona en **Sandbox**: agrega tu cuenta como *target user* para poder iniciar sesión. Para que cualquiera la use, envíala a revisión.
+
+Los tokens se guardan cifrados (AES-256-GCM) en una cookie `httpOnly` y se refrescan solos.
+
 ## Correr en local
 
 ```bash

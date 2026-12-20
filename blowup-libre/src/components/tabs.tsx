@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { TikTokConnect, type TikTokUser } from "./tiktok";
 import { ErrorBox, Field, formData, inputCls, PlatformSelect, postJson, Submit } from "./ui";
 import {
   IdeasView, ProfileView, ScriptView, VideoView,
@@ -132,25 +133,30 @@ async function compress(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.8);
 }
 
-export function ProfileTab() {
+export function ProfileTab({ notice }: { notice?: string | null }) {
   const { loading, error, result, run } = useRun<ProfileResult>();
   const [previews, setPreviews] = useState<string[]>([]);
+  const [tiktokUser, setTiktokUser] = useState<TikTokUser | null>(null);
+  const onTikTok = useCallback((u: TikTokUser | null) => setTiktokUser(u), []);
+  const connected = Boolean(tiktokUser);
   return (
     <div className="grid gap-6">
       <form className={form} onSubmit={(e) => {
         e.preventDefault();
         const f = formData(e);
         delete f.shots;
-        run(() => postJson("/api/profile", { ...f, images: previews }));
+        run(() => postJson("/api/profile", { ...f, images: previews, tiktok: connected }));
       }}>
+        <TikTokConnect notice={notice} onChange={onTikTok} />
         <p className="text-sm text-zinc-400">
+          {connected ? "Con tu TikTok conectado ya tenemos tus datos reales; lo de abajo es opcional (agrega contexto o capturas de tu analítica). " : ""}
           Sube capturas de tu perfil (bio, cuadrícula de videos con vistas, estadísticas) y/o pega tus publicaciones.
           En YouTube, con tu @ basta si el servidor tiene YOUTUBE_API_KEY.
         </p>
         <div className="grid gap-4 md:grid-cols-3">
           <Field label="Usuario"><input name="handle" className={inputCls} placeholder="@tuusuario" /></Field>
           <Field label="Plataforma"><PlatformSelect /></Field>
-          <Field label="Nicho *"><input name="niche" required className={inputCls} placeholder="ej. fitness en casa" /></Field>
+          <Field label={connected ? "Nicho (opcional)" : "Nicho *"}><input name="niche" required={!connected} className={inputCls} placeholder="ej. fitness en casa" /></Field>
         </div>
         <div className="grid gap-4 md:grid-cols-4">
           <Field label="Seguidores"><input name="followers" className={inputCls} placeholder="12.4k" /></Field>
@@ -175,7 +181,7 @@ export function ProfileTab() {
         <Field label="Tus últimas publicaciones (títulos, captions, vistas, likes…)">
           <textarea name="posts" rows={6} className={inputCls} placeholder={"1. “3 trucos para ahorrar” – 12k vistas, 800 likes\n2. …"} />
         </Field>
-        <Submit loading={loading}>Analizar perfil completo</Submit>
+        <Submit loading={loading}>{connected ? `Analizar @${tiktokUser?.username ?? "mi TikTok"}` : "Analizar perfil completo"}</Submit>
         <ErrorBox error={error} />
       </form>
       {result && <ProfileView r={result} />}
