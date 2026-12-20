@@ -32,13 +32,13 @@ function Kpi({ icon, label, value, format, suffix, hint, i, accent }: {
   icon: string; label: string; value: number | null; format?: (n: number) => string; suffix?: string; hint?: ReactNode; i: number; accent: string;
 }) {
   return (
-    <div className="glass rise group relative overflow-hidden rounded-2xl p-4 transition hover:-translate-y-0.5" style={{ ["--i" as string]: i }}>
+    <div className="glass rise group relative min-w-0 overflow-hidden rounded-2xl p-3.5 sm:p-4 transition hover:-translate-y-0.5" style={{ ["--i" as string]: i }}>
       <span aria-hidden className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-25 blur-2xl transition group-hover:opacity-50 ${accent}`} />
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-graphite">{label}</p>
+        <p className="truncate text-sm font-medium text-graphite">{label}</p>
         <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-white ${accent}`}><Svg d={icon} className="h-4 w-4" /></span>
       </div>
-      <p className="display mt-3 text-4xl">
+      <p className="display mt-3 truncate text-3xl sm:text-4xl">
         {value == null ? <span className="text-mute">—</span> : <><CountUp value={value} format={format} />{suffix}</>}
       </p>
       {hint && <p className="mt-1 text-xs text-mute">{hint}</p>}
@@ -179,41 +179,41 @@ export function Dashboard({ go }: { go: Go }) {
   return (
     <div className="grid gap-5">
       {/* Portada */}
-      <section className="glass rise relative overflow-hidden rounded-3xl p-6 md:p-8">
+      <section className="glass rise relative overflow-hidden rounded-3xl p-5 sm:p-6 md:p-8">
         <span aria-hidden className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full bg-rec/30 blur-3xl" />
         <span aria-hidden className="pointer-events-none absolute -bottom-32 right-40 h-72 w-72 rounded-full bg-flame/20 blur-3xl" />
         <div className="relative flex flex-col-reverse items-start gap-6 md:flex-row md:items-center">
-          <div className="flex-1">
+          <div className="w-full min-w-0 flex-1">
             <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-rule bg-raised/70 px-3 py-1 text-xs font-semibold text-graphite">
               <span className="rec-dot h-2 w-2 rounded-full bg-rec" /> Coach de viralidad con IA
             </p>
-            <h1 className="display text-5xl md:text-7xl">
-              {user ? <>Hola, <span className="text-brand">@{user.username}</span></> : <>Haz que tu contenido <span className="text-brand">explote</span></>}
+            <h1 className="display text-4xl [overflow-wrap:anywhere] sm:text-5xl md:text-7xl">
+              {user ? <>Hola, <span className="text-brand break-all">@{user.username}</span></> : <>Haz que tu contenido <span className="text-brand">explote</span></>}
             </h1>
-            <p className="mt-3 max-w-xl text-lg text-graphite">
+            <p className="mt-3 max-w-xl text-base text-graphite sm:text-lg">
               {user
                 ? "Este es el pulso de tu cuenta. Elige un video o audita tu perfil y te decimos exactamente qué cambiar."
                 : "Conecta tu TikTok y analizamos tu perfil y tus videos publicados en automático: métricas, mejoras y técnicas para crecer."}
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
               {user ? (
-                <button onClick={() => go("profile")} className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white glow transition hover:brightness-110 active:scale-[0.98]">
+                <button onClick={() => go("profile")} className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold sm:px-5 sm:py-3 sm:text-base text-white glow transition hover:brightness-110 active:scale-[0.98]">
                   Auditar mi perfil <Svg d={PATHS.arrow} className="h-4 w-4" />
                 </button>
               ) : me?.configured !== false ? (
-                <a href="/api/tiktok/login" className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white glow transition hover:brightness-110 active:scale-[0.98]">
+                <a href="/api/tiktok/login" className="col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold sm:px-5 sm:py-3 sm:text-base text-white glow transition hover:brightness-110 active:scale-[0.98]">
                   <TikTokLogo /> Conectar TikTok
                 </a>
               ) : null}
-              <button onClick={() => go("video")} className="inline-flex items-center gap-2 rounded-xl border border-rule bg-raised px-5 py-3 font-semibold transition hover:border-graphite">
-                Analizar un video
+              <button onClick={() => go("video")} className="inline-flex items-center justify-center gap-2 rounded-xl border border-rule bg-raised px-4 py-2.5 text-sm font-semibold sm:px-5 sm:py-3 sm:text-base transition hover:border-graphite">
+                <span className="sm:hidden">Analizar video</span><span className="hidden sm:inline">Analizar un video</span>
               </button>
-              <button onClick={() => go("chat")} className="inline-flex items-center gap-2 rounded-xl border border-rule bg-raised px-5 py-3 font-semibold transition hover:border-graphite">
-                Hablar con el coach
+              <button onClick={() => go("chat")} className="inline-flex items-center justify-center gap-2 rounded-xl border border-rule bg-raised px-4 py-2.5 text-sm font-semibold sm:px-5 sm:py-3 sm:text-base transition hover:border-graphite">
+                <span className="sm:hidden">Coach IA</span><span className="hidden sm:inline">Hablar con el coach</span>
               </button>
             </div>
           </div>
-          <div className="relative h-28 w-28 shrink-0 md:h-44 md:w-44">
+          <div className="relative h-20 w-20 shrink-0 sm:h-28 sm:w-28 md:h-44 md:w-44">
             <span aria-hidden className="absolute inset-4 rounded-full bg-rec/40 blur-2xl" />
             <Image src="/logo-mark.png" alt="Blow Up Libre" fill sizes="176px" priority className="boom rounded-[2rem] object-contain" />
           </div>
