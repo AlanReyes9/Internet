@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { ai, generateJson, HttpError, keyConfigured, schemas } from "@/lib/gemini";
+import { ai, generateJson, HttpError, keyConfigured, schemas, waitActiveVideo } from "@/lib/gemini";
 import { body, fail, rateLimit, str } from "@/lib/http";
 import { save } from "@/lib/db";
 import { compareToAccount, getVideos, queryVideos, session } from "@/lib/tiktok";
 
 export const maxDuration = 300;
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function POST(req: Request) {
   let fileName = "";
@@ -21,16 +19,7 @@ export async function POST(req: Request) {
       title: str(b.title, "título", { required: false, max: 200 }),
     };
 
-    // Esperar a que Gemini procese el video (estado ACTIVE).
-    let file = await ai().files.get({ name: fileName });
-    for (let i = 0; file.state === "PROCESSING" && i < 60; i++) {
-      await sleep(2000);
-      file = await ai().files.get({ name: fileName });
-    }
-    if (file.state !== "ACTIVE" || !file.uri || !file.mimeType) {
-      throw new HttpError(422, "Gemini no pudo procesar el video. Prueba con otro archivo (MP4, MOV o WEBM).");
-    }
-    if (!file.mimeType.startsWith("video/")) throw new HttpError(400, "El archivo no es un video.");
+    const file = await waitActiveVideo(fileName);
 
     // Si el video ya está publicado en la cuenta conectada, añadir sus métricas reales.
     let metrics = "";

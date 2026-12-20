@@ -179,3 +179,18 @@ export function friendly(err: unknown): { status: number; error: string } {
   }
   return { status: typeof status === "number" && status >= 400 ? status : 500, error: msg };
 }
+
+/** Espera a que Gemini termine de procesar un archivo subido (estado ACTIVE) y valida que sea video. */
+export async function waitActiveVideo(name: string) {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let file = await ai().files.get({ name });
+  for (let i = 0; file.state === "PROCESSING" && i < 60; i++) {
+    await sleep(2000);
+    file = await ai().files.get({ name });
+  }
+  if (file.state !== "ACTIVE" || !file.uri || !file.mimeType) {
+    throw new HttpError(422, "Gemini no pudo procesar el video. Prueba con otro archivo (MP4, MOV o WEBM).");
+  }
+  if (!file.mimeType.startsWith("video/")) throw new HttpError(400, "El archivo no es un video.");
+  return { uri: file.uri, mimeType: file.mimeType };
+}

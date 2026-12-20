@@ -50,7 +50,7 @@ function NavButton({ id, label, active, onClick, compact }: { id: TabId; label: 
   if (compact) {
     return (
       <button onClick={onClick} aria-current={active ? "page" : undefined}
-        className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${active ? "text-rec" : "text-graphite"}`}>
+        className={`relative flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition active:scale-90 ${active ? "text-rec" : "text-graphite"}`}>
         {active && <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand" />}
         <Icon id={id} />
         {label}
@@ -106,12 +106,12 @@ export function App() {
           </div>
         </aside>
 
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-rule bg-paper/80 px-4 py-3 backdrop-blur-xl md:hidden">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-rule pt-safe bg-paper/80 px-4 pb-3 backdrop-blur-xl md:hidden">
           <Logo />
           <TikTokStatus compact />
         </header>
 
-        <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
+        <main className="mx-auto w-full max-w-5xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8 md:px-10 md:pb-16 md:pt-12">
           {current.title && (
             <div key={current.id} className="rise mb-8 max-w-2xl">
               <h1 className="display text-5xl md:text-6xl">{current.title.split(" ").slice(0, -1).join(" ")} <span className="text-brand">{current.title.split(" ").at(-1)}</span></h1>
@@ -126,7 +126,7 @@ export function App() {
           )}
         </main>
 
-        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-rule bg-surface/85 backdrop-blur-xl md:hidden" aria-label="Herramientas">
+        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-rule pb-safe bg-surface/85 backdrop-blur-xl md:hidden" aria-label="Herramientas">
           {TABS.map((t) => <NavButton key={t.id} compact id={t.id} label={t.short} active={tab === t.id} onClick={() => setTab(t.id)} />)}
         </nav>
       </div>
