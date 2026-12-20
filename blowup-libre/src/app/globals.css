@@ -1,11 +1,79 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f2f3f5;
+  --color-surface: #ffffff;
+  --color-ink: #16181d;
+  --color-graphite: #5b616e;
+  --color-mute: #8a909c;
+  --color-rule: #dfe2e7;
+  --color-rec: #f0283c;
+  --color-rec-deep: #c81428;
+  --color-signal: #14a9bc;
+  --color-good: #12935b;
+  --color-warn: #b7791f;
 }
 
 body {
-  background: radial-gradient(ellipse at top, #2a0f2e 0%, #09090b 55%) fixed;
-  color: #f4f4f5;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Títulos y cifras: Archivo condensado, estilo rótulo de broadcast. */
+.display {
+  font-stretch: 68%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+.figure {
+  font-stretch: 75%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rec);
+  outline-offset: 2px;
+}
+
+/* Punto de "grabando". */
+@keyframes rec-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.rec-dot {
+  animation: rec-pulse 1.6s ease-in-out infinite;
+}
+
+/* Cabezal de la barra de puntaje: entra una sola vez. */
+@keyframes scrub-in {
+  from { width: 0; }
+}
+.scrub-fill {
+  animation: scrub-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-dot, .scrub-fill { animation: none; }
+}
+
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--color-ink);
+  color: #fff;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Card, ErrorBox } from "./ui";
+import { ErrorBox, Panel } from "./ui";
 import { IdeasView, ProfileView, ScriptView, TikTokVideoView, VideoView } from "./results";
 
 type Item = { id: string; kind: "video" | "tiktok_video" | "ideas" | "script" | "profile"; title: string; output: never; created_at: string };
@@ -29,21 +29,21 @@ export function HistoryTab() {
   }
 
   if (error) return <ErrorBox error={error} />;
-  if (!state) return <p className="text-zinc-400">Cargando…</p>;
-  if (!state.enabled) return <Card><p className="text-zinc-300">El historial está desactivado: falta conectar la base de datos (DATABASE_URL de Neon).</p></Card>;
-  if (!state.items.length) return <Card><p className="text-zinc-300">Aún no hay nada. Lo que generes se guarda aquí (solo en este navegador).</p></Card>;
+  if (!state) return <div className="grid gap-2">{[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-rule/60" />)}</div>;
+  if (!state.enabled) return <Panel><p className="font-bold">El historial no está activado</p><p className="text-graphite">Conecta una base de datos Neon al proyecto (variable DATABASE_URL) para guardar tus análisis.</p></Panel>;
+  if (!state.items.length) return <Panel><p className="font-bold">Todavía no hay análisis</p><p className="text-graphite">Analiza un video o tu perfil y aparecerá aquí para que lo revises después.</p></Panel>;
 
   return (
     <div className="grid gap-3">
       {state.items.map((it) => (
-        <Card key={it.id}>
+        <Panel key={it.id} className="!p-4">
           <div className="flex items-center justify-between gap-3">
             <button className="flex-1 text-left" onClick={() => setOpen(open === it.id ? null : it.id)}>
-              <span className="mr-2 rounded-full bg-fuchsia-500/15 px-2 py-0.5 text-xs text-fuchsia-300">{LABEL[it.kind]}</span>
+              <span className="mr-3 inline-block w-16 text-sm font-semibold text-rec">{LABEL[it.kind]}</span>
               <span className="font-medium">{it.title}</span>
-              <span className="ml-2 text-xs text-zinc-500">{new Date(it.created_at).toLocaleString("es-MX")}</span>
+              <span className="ml-3 text-sm text-mute tnum">{new Date(it.created_at).toLocaleString("es-MX")}</span>
             </button>
-            <button onClick={() => del(it.id)} className="text-xs text-zinc-500 hover:text-red-400">Borrar</button>
+            <button onClick={() => del(it.id)} className="text-sm text-graphite underline hover:text-rec">Borrar</button>
           </div>
           {open === it.id && (
             <div className="mt-4">
@@ -54,7 +54,7 @@ export function HistoryTab() {
               {it.kind === "profile" && <ProfileView r={it.output} />}
             </div>
           )}
-        </Card>
+        </Panel>
       ))}
     </div>
   );

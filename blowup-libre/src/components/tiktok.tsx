@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { Card } from "./ui";
+import { Panel } from "./ui";
 
 export type TikTokUser = {
   username?: string; display_name?: string; avatar_url?: string; bio_description?: string; is_verified?: boolean;
@@ -41,7 +41,7 @@ export function TikTokProvider({ children }: { children: ReactNode }) {
 export const fmt = (n?: number) => (n == null ? "—" : Intl.NumberFormat("es-MX", { notation: "compact" }).format(n));
 
 const NOTICES: Record<string, string> = {
-  ok: "✅ Cuenta de TikTok conectada.",
+  ok: "Cuenta de TikTok conectada.",
   denied: "Cancelaste la autorización en TikTok.",
   error: "No se pudo conectar con TikTok. Intenta de nuevo.",
   "no-config": "El servidor aún no tiene configuradas las credenciales de TikTok (TIKTOK_CLIENT_KEY y TIKTOK_CLIENT_SECRET).",
@@ -55,41 +55,70 @@ export function TikTokLogo() {
   );
 }
 
-/** Tarjeta de conexión: botón para conectar o resumen de la cuenta conectada. */
+/** Estado compacto de la cuenta para la barra lateral / encabezado. */
+export function TikTokStatus({ compact }: { compact?: boolean }) {
+  const { me, user } = useTikTok();
+  if (!me) return null;
+  if (!user) {
+    return (
+      <a href="/api/tiktok/login" className={`inline-flex items-center gap-2 rounded-lg bg-ink font-semibold text-white hover:bg-black ${compact ? "px-3 py-1.5 text-sm" : "px-3 py-2.5"}`}>
+        <TikTokLogo /> {compact ? "Conectar" : "Conectar TikTok"}
+      </a>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {user.avatar_url ? <img src={user.avatar_url} alt="" className="h-8 w-8 rounded-full" /> : <span className="h-8 w-8 rounded-full bg-rule" />}
+      {!compact && (
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-sm font-semibold">@{user.username}</p>
+          <p className="text-xs text-good">Conectado</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Bloque de conexión dentro de una herramienta: invitación a conectar o resumen de la cuenta. */
 export function TikTokConnect({ notice, pitch }: { notice?: string | null; pitch?: string }) {
   const { me, user: u, logout } = useTikTok();
+  const msg = notice ? NOTICES[notice] : null;
   return (
-    <Card className="border-zinc-700">
-      {notice && NOTICES[notice] && <p className="mb-3 text-sm text-zinc-300">{NOTICES[notice]}</p>}
-      {!me && <p className="text-sm text-zinc-400">Revisando conexión con TikTok…</p>}
+    <div className="grid gap-3">
+      {msg && <p role="status" className={`rounded-lg px-4 py-3 text-sm ${notice === "ok" ? "bg-good/10 text-good" : "bg-rec/5 text-ink"}`}>{msg}</p>}
+      {!me && <div className="h-[5.5rem] animate-pulse rounded-2xl bg-rule/60" aria-label="Revisando conexión con TikTok" />}
       {me && !u && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="font-semibold">Conecta tu TikTok</p>
-            <p className="text-sm text-zinc-400">{pitch ?? "Leemos tu perfil, estadísticas y videos publicados para analizarlos con datos reales. Solo lectura."}</p>
+        <Panel className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-md">
+            <p className="font-bold">Conecta tu cuenta de TikTok</p>
+            <p className="text-graphite">{pitch ?? "Leemos tu perfil, estadísticas y videos publicados. Solo lectura: nunca publicamos nada."}</p>
           </div>
-          <a href="/api/tiktok/login" className="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 font-semibold text-white ring-1 ring-zinc-700 hover:bg-zinc-900">
+          <a href="/api/tiktok/login" className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-3 font-semibold text-white transition-colors hover:bg-black">
             <TikTokLogo /> Conectar con TikTok
           </a>
-        </div>
+        </Panel>
       )}
       {u && (
-        <div className="flex flex-wrap items-center gap-4">
+        <Panel className="flex flex-wrap items-center gap-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {u.avatar_url && <img src={u.avatar_url} alt="" className="h-14 w-14 rounded-full ring-2 ring-fuchsia-500" />}
-          <div className="min-w-0 flex-1">
-            <p className="font-bold">{u.display_name} {u.is_verified && "✔️"} <span className="font-normal text-zinc-400">@{u.username}</span></p>
-            <p className="truncate text-sm text-zinc-400">{u.bio_description}</p>
-            <div className="mt-1 flex gap-4 text-sm">
-              <span><b>{fmt(u.follower_count)}</b> seguidores</span>
-              <span><b>{fmt(u.likes_count)}</b> likes</span>
-              <span><b>{fmt(u.video_count)}</b> videos</span>
-            </div>
+          {u.avatar_url && <img src={u.avatar_url} alt="" className="h-16 w-16 rounded-full" />}
+          <div className="min-w-[9rem] flex-1">
+            <p className="text-lg font-bold">{u.display_name}{u.is_verified && <span className="ml-1 text-signal" title="Verificado">✓</span>}</p>
+            <p className="text-graphite">@{u.username}</p>
           </div>
-          <button type="button" onClick={logout} className="text-xs text-zinc-500 hover:text-red-400">Desconectar</button>
-        </div>
+          <dl className="flex w-full gap-6 sm:w-auto">
+            {([["Seguidores", u.follower_count], ["Likes", u.likes_count], ["Videos", u.video_count]] as const).map(([k, v]) => (
+              <div key={k}>
+                <dd className="figure text-2xl">{fmt(v)}</dd>
+                <dt className="text-xs text-graphite">{k}</dt>
+              </div>
+            ))}
+          </dl>
+          <button type="button" onClick={logout} className="text-sm text-graphite underline hover:text-rec sm:ml-0">Desconectar</button>
+        </Panel>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -109,9 +138,13 @@ export function TikTokVideoPicker({ selected, onSelect }: { selected?: string; o
       .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)));
     return () => { alive = false; };
   }, []);
-  if (error) return <p className="text-sm text-red-300">{error}</p>;
-  if (!videos) return <p className="text-sm text-zinc-400">Cargando tus videos…</p>;
-  if (!videos.length) return <p className="text-sm text-zinc-400">No encontramos videos públicos en tu cuenta.</p>;
+  if (error) return <p role="alert" className="text-sm text-rec">{error}</p>;
+  if (!videos) return (
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5" aria-label="Cargando tus videos">
+      {Array.from({ length: 10 }, (_, i) => <div key={i} className="aspect-[9/16] animate-pulse rounded-xl bg-rule/60" />)}
+    </div>
+  );
+  if (!videos.length) return <p className="text-graphite">Tu cuenta aún no tiene videos públicos. Publica uno o sube un archivo abajo.</p>;
   return (
     <div className="grid gap-3">
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
@@ -120,20 +153,20 @@ export function TikTokVideoPicker({ selected, onSelect }: { selected?: string; o
           key={v.id}
           type="button"
           onClick={() => onSelect(v)}
-          className={`group relative aspect-[9/16] overflow-hidden rounded-xl bg-zinc-900 text-left ring-2 transition ${selected === v.id ? "ring-4 ring-fuchsia-500 ring-offset-2 ring-offset-zinc-950" : "ring-transparent hover:ring-zinc-600"}`}
+          className={`group relative aspect-[9/16] overflow-hidden rounded-xl bg-ink text-left outline-none ring-offset-2 ring-offset-surface transition focus-visible:ring-2 focus-visible:ring-rec ${selected === v.id ? "ring-[3px] ring-rec" : "hover:opacity-90"}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {v.cover_image_url && <img src={v.cover_image_url} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2">
-            <p className="line-clamp-2 text-[11px] leading-tight text-zinc-200">{v.title || v.video_description}</p>
-            <p className="mt-1 text-xs font-bold text-white">▶ {fmt(v.view_count)}</p>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-2 pt-8">
+            <p className="line-clamp-2 text-[11px] leading-tight text-white/85">{v.title || v.video_description}</p>
+            <p className="figure mt-1 flex items-center gap-1 text-sm text-white"><svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor" aria-hidden><path d="M7 4v16l13-8z" /></svg>{fmt(v.view_count)}</p>
           </div>
-          {selected === v.id && <span className="absolute right-1.5 top-1.5 rounded-full bg-fuchsia-500 px-2 py-0.5 text-[10px] font-bold text-white">Elegido</span>}
+          {selected === v.id && <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-rec px-2 py-0.5 text-[10px] font-bold text-white"><span className="rec-dot h-1.5 w-1.5 rounded-full bg-white" />Elegido</span>}
         </button>
       ))}
     </div>
     {shown < videos.length && (
-      <button type="button" onClick={() => setShown((n) => n + 15)} className="justify-self-center rounded-full bg-zinc-900 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800">
+      <button type="button" onClick={() => setShown((n) => n + 15)} className="justify-self-center rounded-lg border border-rule px-4 py-2 text-sm font-semibold text-graphite hover:border-ink hover:text-ink">
         Ver más videos ({videos.length - shown})
       </button>
     )}
