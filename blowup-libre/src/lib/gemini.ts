@@ -1,4 +1,4 @@
-import { GoogleGenAI, createPartFromUri } from "@google/genai";
+import { GoogleGenAI, createPartFromUri, type Part } from "@google/genai";
 
 export const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
@@ -44,6 +44,7 @@ export const schemas = {
     retencion_prediccion: S,
     mejoras: arr(S),
     ganchos_alternativos: arr(S),
+    tecnicas_para_viralizar: arr(obj({ tecnica: S, como_aplicarla: S })),
     caption: S,
     hashtags: arr(S),
     cta: S,
@@ -70,12 +71,43 @@ export const schemas = {
   }),
   profile: obj({
     puntuacion_perfil: N,
+    resumen: S,
+    puntuaciones: obj({
+      bio_y_branding: N,
+      ganchos: N,
+      consistencia: N,
+      engagement: N,
+      claridad_de_nicho: N,
+    }),
+    metricas: obj({
+      seguidores: S,
+      engagement_estimado: S,
+      frecuencia_de_publicacion: S,
+      promedio_de_vistas: S,
+      lectura: S,
+    }),
+    analisis_bio: S,
+    analisis_visual: S,
     fortalezas: arr(S),
     oportunidades: arr(S),
+    mejoras: arr(
+      obj({
+        area: S,
+        problema: S,
+        accion: S,
+        prioridad: { type: "string", enum: ["alta", "media", "baja"] },
+        impacto_esperado: S,
+      }),
+    ),
+    tecnicas_para_viralizar: arr(obj({ tecnica: S, como_aplicarla: S, ejemplo: S })),
     bio_mejorada: S,
+    bios_alternativas: arr(S),
+    mejores_publicaciones: arr(obj({ publicacion: S, por_que_funciono: S })),
+    publicaciones_debiles: arr(obj({ publicacion: S, que_fallo: S, como_rehacerla: S })),
     pilares_de_contenido: arr(obj({ pilar: S, descripcion: S })),
     patrones_detectados: arr(S),
-    plan_7_dias: arr(obj({ dia: S, idea: S, formato: S })),
+    horarios_recomendados: S,
+    plan_7_dias: arr(obj({ dia: S, idea: S, formato: S, gancho: S })),
   }),
 } satisfies Record<string, Schema>;
 
@@ -83,8 +115,10 @@ export async function generateJson<T = unknown>(
   prompt: string,
   schema: Schema,
   file?: { uri: string; mimeType: string },
+  extraParts: Part[] = [],
 ): Promise<T> {
-  const contents = file ? [createPartFromUri(file.uri, file.mimeType), prompt] : prompt;
+  const media = file ? [createPartFromUri(file.uri, file.mimeType), ...extraParts] : extraParts;
+  const contents = media.length ? [...media, prompt] : prompt;
   const res = await ai().models.generateContent({
     model: MODEL,
     contents,

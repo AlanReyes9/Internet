@@ -3,10 +3,10 @@
 Coach de viralidad gratis y de código abierto para TikTok, Reels y Shorts (alternativa libre a apps de pago tipo "Blow Up: Go Viral With AI"). Usa la capa gratuita de Gemini.
 
 **Funciones**
-- 🎬 **Analizar video**: puntaje viral, gancho, ritmo, audio/texto, predicción de retención, mejoras, ganchos alternativos, caption, hashtags y CTA.
+- 🎬 **Analizar video**: puntaje viral, gancho, ritmo, audio/texto, predicción de retención, mejoras, ganchos alternativos, técnicas para viralizar ese video, caption, hashtags y CTA.
 - 💡 **Ideas**: 8 ideas con gancho, formato y por qué funcionan.
 - 📝 **Guion**: escenas con tiempo, voz y visual, CTA, caption y notas de edición.
-- 👤 **Perfil**: análisis a partir de tus publicaciones pegadas (sin scraping), bio mejorada, pilares y plan de 7 días.
+- 👤 **Perfil completo**: auditoría a partir de capturas de pantalla del perfil (Gemini las lee), publicaciones pegadas y, en YouTube, datos reales del canal (API oficial). Da puntajes por área, métricas y engagement estimado, **mejoras priorizadas** (problema → acción → impacto), **técnicas para viralizar** con ejemplos, mejores y peores publicaciones, bio mejorada con alternativas, pilares, horarios y plan de 7 días. Sin scraping.
 - 🕘 **Historial**: se guarda en Postgres (Neon) por navegador, con una cookie anónima. No hay cuentas.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind 4 + `@google/genai` + Neon (`@neondatabase/serverless`). Desplegable en Vercel.
@@ -19,7 +19,7 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-`DATABASE_URL` es opcional; la tabla `history` se crea sola la primera vez.
+`DATABASE_URL` y `YOUTUBE_API_KEY` son opcionales; la tabla `history` se crea sola la primera vez.
 
 ## Desplegar en Vercel
 
@@ -38,7 +38,7 @@ El servidor abre una **sesión de subida resumible** en la Files API de Gemini (
 | `POST /api/analyze-video` | `file` (`files/...`), `niche`, `platform` |
 | `POST /api/ideas` | `niche`, `audience`, `platform`, `goal` |
 | `POST /api/script` | `idea`, `niche`, `duration`, `tone`, `platform` |
-| `POST /api/profile` | `handle`, `bio`, `niche`, `posts` |
+| `POST /api/profile` | `handle`, `platform`, `niche`, `bio`, `followers`, `following`, `likes`, `goal`, `posts`, `images[]` (data URLs JPEG/PNG/WEBP, máx. 8) |
 | `GET/DELETE /api/history` | — / `?id=` |
 | `GET /api/health` | — |
 

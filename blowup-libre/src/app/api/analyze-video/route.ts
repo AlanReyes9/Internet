@@ -36,7 +36,7 @@ Plataforma: ${input.platform}
 Nicho: ${input.niche || "no especificado"}
 Evalúa del 0 al 100: el gancho (primeros 3 segundos), el ritmo y edición, y el audio y texto en pantalla.
 Da un score_viral global realista, una predicción de en qué segundo la gente dejaría de ver y por qué,
-mejoras concretas, 3 ganchos alternativos, un caption listo para publicar, hashtags relevantes (sin #) y un CTA.`;
+mejoras concretas, 3 ganchos alternativos, 4 técnicas de viralidad que este video en particular debería aplicar (y cómo), un caption listo para publicar, hashtags relevantes (sin #) y un CTA.`;
     const output = await generateJson(prompt, schemas.video, { uri: file.uri, mimeType: file.mimeType });
     const id = await save("video", `Video: ${input.title || input.niche || "sin título"}`, input, output);
     return NextResponse.json({ ...(output as object), _historyId: id });

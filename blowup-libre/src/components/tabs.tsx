@@ -121,20 +121,61 @@ export function ScriptTab() {
   );
 }
 
+/** Reduce cada captura a máx. 1280 px en JPEG para no pasar el límite de 4.5 MB de Vercel. */
+async function compress(file: File): Promise<string> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
+
 export function ProfileTab() {
   const { loading, error, result, run } = useRun<ProfileResult>();
+  const [previews, setPreviews] = useState<string[]>([]);
   return (
     <div className="grid gap-6">
-      <form className={form} onSubmit={(e) => { e.preventDefault(); const f = formData(e); run(() => postJson("/api/profile", f)); }}>
-        <div className="grid gap-4 md:grid-cols-2">
+      <form className={form} onSubmit={(e) => {
+        e.preventDefault();
+        const f = formData(e);
+        delete f.shots;
+        run(() => postJson("/api/profile", { ...f, images: previews }));
+      }}>
+        <p className="text-sm text-zinc-400">
+          Sube capturas de tu perfil (bio, cuadrícula de videos con vistas, estadísticas) y/o pega tus publicaciones.
+          En YouTube, con tu @ basta si el servidor tiene YOUTUBE_API_KEY.
+        </p>
+        <div className="grid gap-4 md:grid-cols-3">
           <Field label="Usuario"><input name="handle" className={inputCls} placeholder="@tuusuario" /></Field>
-          <Field label="Nicho *"><input name="niche" required className={inputCls} /></Field>
+          <Field label="Plataforma"><PlatformSelect /></Field>
+          <Field label="Nicho *"><input name="niche" required className={inputCls} placeholder="ej. fitness en casa" /></Field>
+        </div>
+        <div className="grid gap-4 md:grid-cols-4">
+          <Field label="Seguidores"><input name="followers" className={inputCls} placeholder="12.4k" /></Field>
+          <Field label="Seguidos"><input name="following" className={inputCls} /></Field>
+          <Field label="Likes totales"><input name="likes" className={inputCls} /></Field>
+          <Field label="Objetivo"><input name="goal" className={inputCls} placeholder="ej. vender asesorías" /></Field>
         </div>
         <Field label="Bio actual"><input name="bio" className={inputCls} /></Field>
-        <Field label="Tus últimas publicaciones * (pega títulos, captions, vistas, likes…)">
-          <textarea name="posts" required rows={8} className={inputCls} placeholder={"1. “3 trucos para ahorrar” – 12k vistas, 800 likes\n2. …"} />
+        <Field label="Capturas del perfil (hasta 8)">
+          <input name="shots" type="file" accept="image/*" multiple className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-fuchsia-500 file:px-3 file:py-1 file:text-white`}
+            onChange={async (e) => {
+              const files = Array.from(e.currentTarget.files ?? []).slice(0, 8);
+              setPreviews(await Promise.all(files.map(compress)));
+            }} />
         </Field>
-        <Submit loading={loading}>Analizar perfil</Submit>
+        {!!previews.length && (
+          <div className="flex gap-2 overflow-x-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {previews.map((src, i) => <img key={i} src={src} alt={`Captura ${i + 1}`} className="h-28 rounded-lg border border-zinc-800" />)}
+          </div>
+        )}
+        <Field label="Tus últimas publicaciones (títulos, captions, vistas, likes…)">
+          <textarea name="posts" rows={6} className={inputCls} placeholder={"1. “3 trucos para ahorrar” – 12k vistas, 800 likes\n2. …"} />
+        </Field>
+        <Submit loading={loading}>Analizar perfil completo</Submit>
         <ErrorBox error={error} />
       </form>
       {result && <ProfileView r={result} />}
