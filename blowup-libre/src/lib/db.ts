@@ -2,7 +2,7 @@ import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 
-export type Kind = "video" | "ideas" | "script" | "profile";
+export type Kind = "video" | "tiktok_video" | "ideas" | "script" | "profile";
 
 const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 let sql: NeonQueryFunction<false, false> | null = null;

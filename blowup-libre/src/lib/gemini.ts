@@ -49,6 +49,23 @@ export const schemas = {
     hashtags: arr(S),
     cta: S,
   }),
+  tiktokVideo: obj({
+    score_viral: N,
+    veredicto: { type: "string", enum: ["viral", "por encima del promedio", "promedio", "por debajo del promedio"] },
+    resumen: S,
+    por_que_funciono_o_no: arr(S),
+    portada: scored,
+    titulo_y_caption: scored,
+    duracion_y_formato: scored,
+    retencion_estimada: S,
+    mejoras: arr(S),
+    como_rehacerlo: S,
+    ganchos_alternativos: arr(S),
+    tecnicas_para_viralizar: arr(obj({ tecnica: S, como_aplicarla: S })),
+    caption: S,
+    hashtags: arr(S),
+    cta: S,
+  }),
   ideas: obj({
     ideas: arr(
       obj({

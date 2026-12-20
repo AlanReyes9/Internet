@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       handle: str(b.handle, "usuario", { required: false, max: 200 }),
       platform: str(b.platform, "plataforma", { required: false, max: 40 }) || "TikTok",
       bio: str(b.bio, "bio", { required: false, max: 500 }),
-      niche: str(b.niche, "nicho", { required: b.tiktok !== true, max: 200 }),
+      niche: str(b.niche, "nicho", { required: false, max: 200 }),
       goal: str(b.goal, "objetivo", { required: false, max: 200 }),
       followers: str(b.followers, "seguidores", { required: false, max: 30 }),
       following: str(b.following, "seguidos", { required: false, max: 30 }),

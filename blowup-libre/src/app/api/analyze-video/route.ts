@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ai, generateJson, HttpError, keyConfigured, schemas } from "@/lib/gemini";
 import { body, fail, rateLimit, str } from "@/lib/http";
 import { save } from "@/lib/db";
+import { compareToAccount, getVideos, queryVideos, session } from "@/lib/tiktok";
 
 export const maxDuration = 300;
 
@@ -31,9 +32,20 @@ export async function POST(req: Request) {
     }
     if (!file.mimeType.startsWith("video/")) throw new HttpError(400, "El archivo no es un video.");
 
-    const prompt = `Analiza este video corto como un coach de viralidad.
+    // Si el video ya está publicado en la cuenta conectada, añadir sus métricas reales.
+    let metrics = "";
+    const tiktokId = str(b.tiktokId, "tiktokId", { required: false, max: 40 });
+    if (/^\d+$/.test(tiktokId)) {
+      const s = await session();
+      if (s) {
+        const [[v], all] = await Promise.all([queryVideos(s, [tiktokId]), getVideos(s, 40)]).catch(() => [[], []]);
+        if (v) metrics = `\nEste video ya está publicado. Usa sus métricas reales para explicar su rendimiento:\n${compareToAccount(v, all)}\n`;
+      }
+    }
+
+    const prompt = `Analiza este video corto como un coach de viralidad.${metrics}
 Plataforma: ${input.platform}
-Nicho: ${input.niche || "no especificado"}
+Nicho: ${input.niche || "dedúcelo del video"}
 Evalúa del 0 al 100: el gancho (primeros 3 segundos), el ritmo y edición, y el audio y texto en pantalla.
 Da un score_viral global realista, una predicción de en qué segundo la gente dejaría de ver y por qué,
 mejoras concretas, 3 ganchos alternativos, 4 técnicas de viralidad que este video en particular debería aplicar (y cómo), un caption listo para publicar, hashtags relevantes (sin #) y un CTA.`;

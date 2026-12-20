@@ -22,6 +22,10 @@ La pestaña Perfil tiene **“Conectar con TikTok”** (Login Kit + Display API 
 5. Copia **Client key** y **Client secret** a Vercel como `TIKTOK_CLIENT_KEY` y `TIKTOK_CLIENT_SECRET` (opcional: `TIKTOK_REDIRECT_URI`).
 6. Mientras la app no esté aprobada por TikTok, funciona en **Sandbox**: agrega tu cuenta como *target user* para poder iniciar sesión. Para que cualquiera la use, envíala a revisión.
 
+**Con la cuenta conectada todo es automático:**
+- *Perfil:* un botón (y se ejecuta solo justo después de conectar). El nicho se deduce de tus videos; no hay que escribir nada.
+- *Analizar video:* aparece una cuadrícula con tus videos publicados. Al elegir uno se analiza al instante con sus métricas reales comparadas con la mediana de tu cuenta, más su portada y su texto. La API de TikTok no entrega el archivo del video; para que Gemini también lo vea, sube el archivo original y el análisis combina video y métricas.
+
 Los tokens se guardan cifrados (AES-256-GCM) en una cookie `httpOnly` y se refrescan solos.
 
 ## Correr en local
@@ -52,6 +56,8 @@ El servidor abre una **sesión de subida resumible** en la Files API de Gemini (
 | `POST /api/ideas` | `niche`, `audience`, `platform`, `goal` |
 | `POST /api/script` | `idea`, `niche`, `duration`, `tone`, `platform` |
 | `POST /api/profile` | `handle`, `platform`, `niche`, `bio`, `followers`, `following`, `likes`, `goal`, `posts`, `images[]` (data URLs JPEG/PNG/WEBP, máx. 8) |
+| `GET /api/tiktok/videos` | — (videos publicados de la cuenta conectada) |
+| `POST /api/tiktok/analyze-video` | `id` del video publicado |
 | `GET/DELETE /api/history` | — / `?id=` |
 | `GET /api/health` | — |
 

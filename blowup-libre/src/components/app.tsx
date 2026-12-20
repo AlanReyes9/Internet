@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { IdeasTab, ProfileTab, ScriptTab, VideoTab } from "./tabs";
 import { HistoryTab } from "./history";
+import { TikTokProvider } from "./tiktok";
 
 const TABS = [
   { id: "video", label: "🎬 Analizar video" },
@@ -27,6 +28,7 @@ export function App() {
     history: <HistoryTab />,
   };
   return (
+    <TikTokProvider>
     <main className="mx-auto w-full max-w-4xl px-4 py-10">
       <header className="mb-8 text-center">
         <h1 className="bg-gradient-to-r from-fuchsia-400 via-pink-400 to-orange-300 bg-clip-text text-4xl font-black tracking-tight text-transparent md:text-5xl">
@@ -59,5 +61,6 @@ export function App() {
         <a href="/terminos" className="underline hover:text-zinc-400">Términos</a>
       </footer>
     </main>
+    </TikTokProvider>
   );
 }

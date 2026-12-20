@@ -5,6 +5,12 @@ export type VideoResult = {
   score_viral: number; resumen: string; gancho: Scored; ritmo: Scored; audio_y_texto: Scored;
   retencion_prediccion: string; mejoras: string[]; ganchos_alternativos: string[]; tecnicas_para_viralizar?: { tecnica: string; como_aplicarla: string }[]; caption: string; hashtags: string[]; cta: string;
 };
+export type TikTokVideoResult = {
+  score_viral: number; veredicto: string; resumen: string; por_que_funciono_o_no: string[];
+  portada: Scored; titulo_y_caption: Scored; duracion_y_formato: Scored; retencion_estimada: string;
+  mejoras: string[]; como_rehacerlo: string; ganchos_alternativos: string[];
+  tecnicas_para_viralizar: { tecnica: string; como_aplicarla: string }[]; caption: string; hashtags: string[]; cta: string;
+};
 export type IdeasResult = { ideas: { titulo: string; gancho: string; formato: string; por_que_funciona: string; dificultad: string }[] };
 export type ScriptResult = {
   titulo: string; gancho: string; escenas: { tiempo: string; voz: string; visual: string }[]; cierre_cta: string;
@@ -50,6 +56,47 @@ export function VideoView({ r }: { r: VideoResult }) {
         </Card>
       )}
       <Card title="Caption">
+        <div className="flex items-start justify-between gap-3"><p className="whitespace-pre-wrap text-zinc-200">{r.caption}</p><Copy text={r.caption} /></div>
+        <div className="mt-3"><Hashtags tags={r.hashtags} /></div>
+      </Card>
+      <Card title="CTA"><p className="text-zinc-200">{r.cta}</p></Card>
+    </div>
+  );
+}
+
+const VERDICT: Record<string, string> = {
+  viral: "bg-emerald-500/20 text-emerald-300",
+  "por encima del promedio": "bg-emerald-500/10 text-emerald-300",
+  promedio: "bg-amber-500/15 text-amber-300",
+  "por debajo del promedio": "bg-red-500/15 text-red-300",
+};
+
+export function TikTokVideoView({ r }: { r: TikTokVideoResult }) {
+  return (
+    <div className="grid gap-4">
+      <Card>
+        <div className="flex flex-wrap items-center gap-3">
+          <Score value={r.score_viral} label="potencial viral" />
+          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${VERDICT[r.veredicto] ?? "bg-zinc-800"}`}>{r.veredicto}</span>
+        </div>
+        <p className="mt-2 text-zinc-300">{r.resumen}</p>
+      </Card>
+      <Card title="Por qué funcionó (o no)"><List items={r.por_que_funciono_o_no} /></Card>
+      <div className="grid gap-4 md:grid-cols-3">
+        {([["Portada", r.portada], ["Título y caption", r.titulo_y_caption], ["Duración y formato", r.duracion_y_formato]] as const).map(([t, s]) => (
+          <Card key={t} title={t}><Score value={s?.score} /><p className="mt-1 text-sm text-zinc-300">{s?.feedback}</p></Card>
+        ))}
+      </div>
+      <Card title="Retención estimada"><p className="text-zinc-200">{r.retencion_estimada}</p></Card>
+      <Card title="Mejoras"><List items={r.mejoras} /></Card>
+      <Card title="Cómo rehacerlo"><p className="text-zinc-200">{r.como_rehacerlo}</p></Card>
+      <Card title="Ganchos alternativos"><List items={r.ganchos_alternativos} /></Card>
+      {!!r.tecnicas_para_viralizar?.length && (
+        <Card title="Técnicas para viralizar">
+          <ul className="space-y-2">{r.tecnicas_para_viralizar.map((t, i) => <li key={i}><b className="text-fuchsia-300">🔥 {t.tecnica}:</b> <span className="text-zinc-300">{t.como_aplicarla}</span></li>)}</ul>
+        </Card>
+      )}
+      <Card title="Caption mejorado">
         <div className="flex items-start justify-between gap-3"><p className="whitespace-pre-wrap text-zinc-200">{r.caption}</p><Copy text={r.caption} /></div>
         <div className="mt-3"><Hashtags tags={r.hashtags} /></div>
       </Card>

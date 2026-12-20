@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Card, ErrorBox } from "./ui";
-import { IdeasView, ProfileView, ScriptView, VideoView } from "./results";
+import { IdeasView, ProfileView, ScriptView, TikTokVideoView, VideoView } from "./results";
 
-type Item = { id: string; kind: "video" | "ideas" | "script" | "profile"; title: string; output: never; created_at: string };
-const LABEL = { video: "Video", ideas: "Ideas", script: "Guion", profile: "Perfil" };
+type Item = { id: string; kind: "video" | "tiktok_video" | "ideas" | "script" | "profile"; title: string; output: never; created_at: string };
+const LABEL = { video: "Video", tiktok_video: "TikTok", ideas: "Ideas", script: "Guion", profile: "Perfil" };
 
 export function HistoryTab() {
   const [state, setState] = useState<{ enabled: boolean; items: Item[] } | null>(null);
@@ -48,6 +48,7 @@ export function HistoryTab() {
           {open === it.id && (
             <div className="mt-4">
               {it.kind === "video" && <VideoView r={it.output} />}
+              {it.kind === "tiktok_video" && <TikTokVideoView r={it.output} />}
               {it.kind === "ideas" && <IdeasView r={it.output} />}
               {it.kind === "script" && <ScriptView r={it.output} />}
               {it.kind === "profile" && <ProfileView r={it.output} />}

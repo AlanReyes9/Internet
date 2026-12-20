@@ -210,3 +210,41 @@ export async function covers(videos: TikTokVideo[], n = 6) {
   );
   return res.filter((x): x is NonNullable<typeof x> => x !== null);
 }
+
+/** Detalle de videos propios por id (verifica que sean del usuario). */
+export async function queryVideos(s: Session, ids: string[]) {
+  const d = await api<{ videos: TikTokVideo[] }>(s, `/video/query/?fields=${VIDEO_FIELDS}`, {
+    method: "POST",
+    body: JSON.stringify({ filters: { video_ids: ids.slice(0, 20) } }),
+  });
+  return d.videos ?? [];
+}
+
+const median = (xs: number[]) => {
+  if (!xs.length) return 0;
+  const a = [...xs].sort((x, y) => x - y);
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+};
+const engagement = (v: TikTokVideo) =>
+  v.view_count ? ((v.like_count ?? 0) + (v.comment_count ?? 0) + (v.share_count ?? 0)) / v.view_count : 0;
+
+/** Compara un video con el resto de la cuenta (texto para el prompt). */
+export function compareToAccount(v: TikTokVideo, all: TikTokVideo[]) {
+  const others = all.filter((x) => x.id !== v.id && x.view_count != null);
+  const views = others.map((x) => x.view_count ?? 0);
+  const med = median(views);
+  const avgEr = others.length ? others.reduce((a, x) => a + engagement(x), 0) / others.length : 0;
+  const rank = [...all].sort((a, b) => (b.view_count ?? 0) - (a.view_count ?? 0)).findIndex((x) => x.id === v.id) + 1;
+  const pct = (n: number) => (n * 100).toFixed(1) + "%";
+  const ratio = med ? ((v.view_count ?? 0) / med).toFixed(2) : "?";
+  return `VIDEO ELEGIDO (datos reales de la API de TikTok):
+Texto/título: "${(v.title || v.video_description || "(sin texto)").replace(/\s+/g, " ")}"
+Publicado: ${v.create_time ? new Date(v.create_time * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "?"} · Duración: ${v.duration ?? "?"} s
+Vistas: ${v.view_count ?? "?"} · Likes: ${v.like_count ?? "?"} · Comentarios: ${v.comment_count ?? "?"} · Compartidos: ${v.share_count ?? "?"}
+Engagement (likes+comentarios+compartidos)/vistas: ${pct(engagement(v))}
+COMPARACIÓN CON LA CUENTA (${others.length} videos recientes):
+Mediana de vistas de la cuenta: ${Math.round(med)} → este video tiene ${ratio}x la mediana. Puesto #${rank} de ${all.length} por vistas.
+Engagement promedio de la cuenta: ${pct(avgEr)}
+Top 5 videos de la cuenta por vistas: ${[...others].sort((a, b) => (b.view_count ?? 0) - (a.view_count ?? 0)).slice(0, 5).map((x) => `"${(x.title || x.video_description || x.id).slice(0, 60)}" (${x.view_count} vistas, ${x.duration}s)`).join("; ")}`;
+}
