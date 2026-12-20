@@ -4,7 +4,7 @@ import Image from "next/image";
 import { fmt, loadVideos, TikTokLogo, useTikTok, type TikTokVideo } from "./tiktok";
 import { CountUp, Skeleton, tone } from "./ui";
 
-export type Go = (tab: "video" | "profile" | "ideas" | "script" | "history") => void;
+export type Go = (tab: "video" | "profile" | "ideas" | "script" | "chat" | "history") => void;
 
 const PATHS = {
   users: "M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 9v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
@@ -207,6 +207,9 @@ export function Dashboard({ go }: { go: Go }) {
               ) : null}
               <button onClick={() => go("video")} className="inline-flex items-center gap-2 rounded-xl border border-rule bg-raised px-5 py-3 font-semibold transition hover:border-graphite">
                 Analizar un video
+              </button>
+              <button onClick={() => go("chat")} className="inline-flex items-center gap-2 rounded-xl border border-rule bg-raised px-5 py-3 font-semibold transition hover:border-graphite">
+                Hablar con el coach
               </button>
             </div>
           </div>

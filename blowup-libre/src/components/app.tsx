@@ -1,10 +1,11 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { IdeasTab, ProfileTab, ScriptTab, VideoTab } from "./tabs";
 import { HistoryTab } from "./history";
 import { Dashboard } from "./dashboard";
+import { AskProvider, ChatTab } from "./chat";
 import { TikTokProvider, TikTokStatus } from "./tiktok";
 
 const I = {
@@ -13,6 +14,7 @@ const I = {
   ideas: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z" />,
   script: <path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5M9 13h6M9 17h6" />,
   profile: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" />,
+  chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />,
   history: <path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4" />,
 };
 
@@ -22,6 +24,7 @@ const TABS = [
   { id: "profile", label: "Mi perfil", short: "Perfil", title: "Audita tu perfil", lead: "Revisamos tu cuenta completa: métricas, mejores videos, bio, mejoras priorizadas y técnicas para crecer." },
   { id: "ideas", label: "Ideas", short: "Ideas", title: "Ideas para tu próximo video", lead: "Ocho ideas con gancho y formato para tu nicho." },
   { id: "script", label: "Guion", short: "Guion", title: "Escribe un guion", lead: "De una idea a un guion por escenas, con lo que dices y lo que se ve." },
+  { id: "chat", label: "Coach IA", short: "Coach", title: "Habla con tu coach", lead: "Pídele aclaraciones sobre tus análisis o que reescriba ganchos, captions, bios y guiones. Conoce tu cuenta y tus últimos análisis." },
   { id: "history", label: "Historial", short: "Historial", title: "Historial", lead: "Todo lo que has analizado en este navegador." },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -71,6 +74,7 @@ export function App() {
     const t = params.get("tab");
     return TABS.some((x) => x.id === t) ? (t as TabId) : "home";
   });
+  const toChat = useCallback(() => { setTab("chat"); window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
   const current = TABS.find((t) => t.id === tab)!;
   const panels: Record<TabId, ReactNode> = {
     home: <Dashboard go={setTab} />,
@@ -78,11 +82,13 @@ export function App() {
     ideas: <IdeasTab />,
     script: <ScriptTab />,
     profile: <ProfileTab notice={params.get("tiktok")} />,
+    chat: <ChatTab />,
     history: <HistoryTab />,
   };
 
   return (
     <TikTokProvider>
+      <AskProvider onAsk={toChat}>
       <div className="aurora" aria-hidden><span /><span /><span /></div>
       <div className="md:grid md:min-h-screen md:grid-cols-[15.5rem_1fr]">
         <aside className="sticky top-0 hidden h-screen flex-col gap-8 border-r border-rule bg-surface/50 px-4 py-6 backdrop-blur-xl md:flex">
@@ -124,6 +130,7 @@ export function App() {
           {TABS.map((t) => <NavButton key={t.id} compact id={t.id} label={t.short} active={tab === t.id} onClick={() => setTab(t.id)} />)}
         </nav>
       </div>
+      </AskProvider>
     </TikTokProvider>
   );
 }

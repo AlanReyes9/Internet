@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ErrorBox, Panel } from "./ui";
+import { AskBar } from "./chat";
 import { IdeasView, ProfileView, ScriptView, TikTokVideoView, VideoView } from "./results";
 
 type Item = { id: string; kind: "video" | "tiktok_video" | "ideas" | "script" | "profile"; title: string; output: never; created_at: string };
@@ -52,6 +53,7 @@ export function HistoryTab() {
               {it.kind === "ideas" && <IdeasView r={it.output} />}
               {it.kind === "script" && <ScriptView r={it.output} />}
               {it.kind === "profile" && <ProfileView r={it.output} />}
+              <div className="mt-6"><AskBar label={`${LABEL[it.kind]}: ${it.title}`.slice(0, 150)} data={it.output} /></div>
             </div>
           )}
         </Panel>

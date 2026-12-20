@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { fmt, TikTokConnect, TikTokVideoPicker, useTikTok, type TikTokVideo } from "./tiktok";
+import { AskBar } from "./chat";
 import { AiLoader, ErrorBox, Field, formData, inputCls, PlatformSelect, postJson, Submit } from "./ui";
 
 const STEPS = {
@@ -112,8 +113,8 @@ function PublishedVideos() {
       )}
       {quick.loading && <AiLoader steps={STEPS.tiktok} />}
       {full.loading && <AiLoader steps={STEPS.video} stage={stage} />}
-      {full.result && <><h2 className="display text-3xl">Análisis completo: video y métricas</h2><VideoView r={full.result} /></>}
-      {quick.result && <TikTokVideoView r={quick.result} />}
+      {full.result && <><h2 className="display text-3xl">Análisis completo: video y métricas</h2><VideoView r={full.result} /><AskBar label={`Análisis completo: ${picked?.title || picked?.video_description || "video de TikTok"}`.slice(0, 150)} data={full.result} /></>}
+      {quick.result && <><TikTokVideoView r={quick.result} /><AskBar label={`Video publicado: ${picked?.title || picked?.video_description || "sin título"}`.slice(0, 150)} data={{ video: picked, analisis: quick.result }} /></>}
     </div>
   );
 }
@@ -143,7 +144,7 @@ function UploadVideo() {
         <ErrorBox error={error} />
       </form>
       {loading && <AiLoader steps={STEPS.video} stage={stage} />}
-      {result && <VideoView r={result} />}
+      {result && <><VideoView r={result} /><AskBar label="Análisis de video subido" data={result} /></>}
     </div>
   );
 }
@@ -183,7 +184,7 @@ export function IdeasTab() {
         <ErrorBox error={error} />
       </form>
       {loading && <AiLoader steps={STEPS.ideas} />}
-      {result && <IdeasView r={result} />}
+      {result && <><IdeasView r={result} /><AskBar label="Ideas de videos" data={result} /></>}
     </div>
   );
 }
@@ -208,7 +209,7 @@ export function ScriptTab() {
         <ErrorBox error={error} />
       </form>
       {loading && <AiLoader steps={STEPS.script} />}
-      {result && <ScriptView r={result} />}
+      {result && <><ScriptView r={result} /><AskBar label={`Guion: ${result.titulo}`.slice(0, 150)} data={result} /></>}
     </div>
   );
 }
@@ -314,7 +315,7 @@ export function ProfileTab({ notice }: { notice?: string | null }) {
         <ErrorBox error={error} />
       </form>
       {loading && <AiLoader steps={STEPS.profile} />}
-      {result && <ProfileView r={result} />}
+      {result && <><ProfileView r={result} /><AskBar label={`Auditoría de perfil${user ? ` @${user.username}` : ""}`} data={result} /></>}
     </div>
   );
 }
