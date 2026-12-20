@@ -1,19 +1,27 @@
 @import "tailwindcss";
 
+/*
+ * Tema "Blow Up": noche azul tinta del logo + explosión naranja → magenta → amarillo.
+ * Los nombres de tokens se mantienen (paper, surface, ink…) para que todos los
+ * componentes cambien de golpe: paper = fondo, ink = texto principal.
+ */
 @theme {
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #f2f3f5;
-  --color-surface: #ffffff;
-  --color-ink: #16181d;
-  --color-graphite: #5b616e;
-  --color-mute: #8a909c;
-  --color-rule: #dfe2e7;
-  --color-rec: #f0283c;
-  --color-rec-deep: #c81428;
-  --color-signal: #14a9bc;
-  --color-good: #12935b;
-  --color-warn: #b7791f;
+  --color-paper: #0d0c1c;
+  --color-surface: #16142b;
+  --color-raised: #1e1b38;
+  --color-ink: #f5f3ff;
+  --color-graphite: #b9b5d3;
+  --color-mute: #807b9e;
+  --color-rule: #2c2848;
+  --color-rec: #ff2e7e;
+  --color-rec-deep: #e0135f;
+  --color-flame: #ff7a1a;
+  --color-spark: #ffc93c;
+  --color-signal: #2ee6d6;
+  --color-good: #3ddc97;
+  --color-warn: #ffb547;
 }
 
 body {
@@ -22,7 +30,10 @@ body {
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.55;
+  color-scheme: dark;
 }
+
+::selection { background: color-mix(in srgb, var(--color-rec) 45%, transparent); }
 
 /* Títulos y cifras: Archivo condensado, estilo rótulo de broadcast. */
 .display {
@@ -36,44 +47,98 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.tnum {
-  font-variant-numeric: tabular-nums;
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* La explosión del logo como degradado reutilizable. */
+.bg-brand {
+  background-image: linear-gradient(120deg, var(--color-flame), var(--color-rec) 55%, #c026d3);
+}
+.text-brand {
+  background-image: linear-gradient(100deg, var(--color-spark), var(--color-flame) 35%, var(--color-rec) 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.glow { box-shadow: 0 10px 40px -12px color-mix(in srgb, var(--color-rec) 60%, transparent); }
+
+/* Tarjeta de cristal con borde degradado sutil. */
+.glass {
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(140deg, #ffffff1f, #ffffff08 40%, #ff2e7e33) border-box;
+  border: 1px solid transparent;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-rec);
-  outline-offset: 2px;
+/* Fondo vivo: auroras que flotan despacio detrás del contenido. */
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aurora::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(#ffffff0d 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
 }
+.aurora span { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.32; animation: drift 22s ease-in-out infinite alternate; }
+.aurora span:nth-child(1) { width: 38rem; height: 38rem; left: -10rem; top: -14rem; background: var(--color-rec); }
+.aurora span:nth-child(2) { width: 30rem; height: 30rem; right: -8rem; top: 10rem; background: var(--color-flame); animation-delay: -7s; opacity: 0.22; }
+.aurora span:nth-child(3) { width: 26rem; height: 26rem; left: 35%; bottom: -14rem; background: #7c3aed; animation-delay: -14s; opacity: 0.25; }
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(4rem, 3rem) scale(1.12); }
+  100% { transform: translate(-3rem, 5rem) scale(0.95); }
+}
+
+:focus-visible { outline: 2px solid var(--color-rec); outline-offset: 2px; }
 
 /* Punto de "grabando". */
-@keyframes rec-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-.rec-dot {
-  animation: rec-pulse 1.6s ease-in-out infinite;
-}
+@keyframes rec-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.rec-dot { animation: rec-pulse 1.6s ease-in-out infinite; }
 
-/* Cabezal de la barra de puntaje: entra una sola vez. */
-@keyframes scrub-in {
-  from { width: 0; }
+/* Barras que crecen al aparecer. */
+@keyframes scrub-in { from { width: 0; } }
+.scrub-fill { animation: scrub-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes bar-in { from { transform: scaleY(0); } }
+.bar-grow { transform-origin: bottom; animation: bar-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Entrada escalonada: style={{ "--i": n }} para retrasar cada elemento. */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+
+/* Esqueletos de carga con brillo que recorre. */
+.skeleton {
+  position: relative; overflow: hidden;
+  background: color-mix(in srgb, var(--color-rule) 70%, transparent);
+  border-radius: 0.75rem;
 }
-.scrub-fill {
-  animation: scrub-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, #ffffff14, transparent);
+  animation: shimmer 1.4s infinite;
 }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* Anillo de puntaje: el arco se dibuja al aparecer. */
+@keyframes ring-in { from { stroke-dashoffset: var(--len); } }
+.ring-arc { animation: ring-in 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Logo que respira mientras la IA trabaja. */
+@keyframes boom { 0%, 100% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 #ff2e7e00); } 50% { transform: scale(1.08) rotate(-4deg); filter: drop-shadow(0 0 18px #ff2e7e99); } }
+.boom { animation: boom 1.6s ease-in-out infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { animation: orbit 2.4s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rec-dot, .scrub-fill { animation: none; }
+  .rec-dot, .scrub-fill, .bar-grow, .rise, .skeleton::after, .ring-arc, .boom, .orbit, .aurora span { animation: none; }
 }
 
 input[type="file"]::file-selector-button {
   margin-right: 0.75rem;
   border: 0;
   border-radius: 0.5rem;
-  background: var(--color-ink);
-  color: #fff;
+  background: var(--color-raised);
+  color: var(--color-ink);
   padding: 0.4rem 0.8rem;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
+select option { background: var(--color-surface); }

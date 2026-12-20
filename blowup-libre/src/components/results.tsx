@@ -37,7 +37,8 @@ export type ProfileResult = {
 /** Cabecera de un resultado: puntaje grande a la izquierda, veredicto y resumen a la derecha. */
 function Summary({ score, label, badge, children }: { score: number; label: string; badge?: ReactNode; children: ReactNode }) {
   return (
-    <section className="grid gap-6 rounded-2xl border border-rule bg-surface p-5 md:grid-cols-[minmax(0,15rem)_1fr] md:p-6">
+    <section className="glass rise relative grid gap-6 overflow-hidden rounded-2xl p-5 md:grid-cols-[minmax(0,15rem)_1fr] md:p-6">
+      <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-rec/20 blur-3xl" />
       <Score value={score} label={label} />
       <div className="grid content-start gap-3">
         {badge}
@@ -52,7 +53,7 @@ function Grid({ children }: { children: ReactNode }) {
 }
 
 function Result({ children }: { children: ReactNode }) {
-  return <div className="grid gap-8">{children}</div>;
+  return <div className="rise grid gap-8" style={{ ["--i" as string]: 2 }}>{children}</div>;
 }
 
 function Techniques({ items, title = "Técnicas para viralizar" }: { items?: { tecnica: string; como_aplicarla: string; ejemplo?: string }[]; title?: string }) {
@@ -181,7 +182,7 @@ export function ScriptView({ r }: { r: ScriptResult }) {
   const full = [r.gancho, ...r.escenas.map((e) => `[${e.tiempo}] ${e.voz}`), r.cierre_cta].join("\n");
   return (
     <Result>
-      <section className="grid gap-3 rounded-2xl border border-rule bg-surface p-5 md:p-6">
+      <section className="glass grid gap-3 rounded-2xl p-5 md:p-6">
         <div className="flex items-start justify-between gap-3">
           <h3 className="display text-4xl">{r.titulo}</h3>
           <Copy text={full} label="Copiar guion" />

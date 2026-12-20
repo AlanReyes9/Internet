@@ -1,11 +1,14 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { IdeasTab, ProfileTab, ScriptTab, VideoTab } from "./tabs";
 import { HistoryTab } from "./history";
+import { Dashboard } from "./dashboard";
 import { TikTokProvider, TikTokStatus } from "./tiktok";
 
 const I = {
+  home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5Z" />,
   video: <path d="M4 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm12 5 5-3v10l-5-3" />,
   ideas: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z" />,
   script: <path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5M9 13h6M9 17h6" />,
@@ -14,6 +17,7 @@ const I = {
 };
 
 const TABS = [
+  { id: "home", label: "Inicio", short: "Inicio", title: "", lead: "" },
   { id: "video", label: "Analizar video", short: "Video", title: "Analiza un video", lead: "Elige uno de tus videos publicados o sube uno nuevo. Te decimos qué tan viral puede ser y qué cambiar." },
   { id: "profile", label: "Mi perfil", short: "Perfil", title: "Audita tu perfil", lead: "Revisamos tu cuenta completa: métricas, mejores videos, bio, mejoras priorizadas y técnicas para crecer." },
   { id: "ideas", label: "Ideas", short: "Ideas", title: "Ideas para tu próximo video", lead: "Ocho ideas con gancho y formato para tu nicho." },
@@ -33,10 +37,8 @@ function Icon({ id }: { id: TabId }) {
 function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-ink">
-        <span className="rec-dot h-3 w-3 rounded-full bg-rec" />
-      </span>
-      <span className="display text-2xl">Blow Up <span className="text-graphite">Libre</span></span>
+      <Image src="/logo-mark.png" alt="" width={36} height={36} priority className="rounded-lg" />
+      <span className="display text-2xl"><span className="text-brand">Blow Up</span> Libre</span>
     </div>
   );
 }
@@ -45,7 +47,8 @@ function NavButton({ id, label, active, onClick, compact }: { id: TabId; label: 
   if (compact) {
     return (
       <button onClick={onClick} aria-current={active ? "page" : undefined}
-        className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${active ? "text-rec" : "text-graphite"}`}>
+        className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${active ? "text-rec" : "text-graphite"}`}>
+        {active && <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand" />}
         <Icon id={id} />
         {label}
       </button>
@@ -53,8 +56,8 @@ function NavButton({ id, label, active, onClick, compact }: { id: TabId; label: 
   }
   return (
     <button onClick={onClick} aria-current={active ? "page" : undefined}
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left font-semibold transition-colors ${
-        active ? "bg-ink text-white" : "text-graphite hover:bg-surface hover:text-ink"
+      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left font-semibold transition ${
+        active ? "bg-brand glow text-white" : "text-graphite hover:translate-x-0.5 hover:bg-raised hover:text-ink"
       }`}>
       <Icon id={id} />
       {label}
@@ -66,10 +69,11 @@ export function App() {
   const params = useSearchParams();
   const [tab, setTab] = useState<TabId>(() => {
     const t = params.get("tab");
-    return TABS.some((x) => x.id === t) ? (t as TabId) : "video";
+    return TABS.some((x) => x.id === t) ? (t as TabId) : "home";
   });
   const current = TABS.find((t) => t.id === tab)!;
   const panels: Record<TabId, ReactNode> = {
+    home: <Dashboard go={setTab} />,
     video: <VideoTab />,
     ideas: <IdeasTab />,
     script: <ScriptTab />,
@@ -79,8 +83,9 @@ export function App() {
 
   return (
     <TikTokProvider>
+      <div className="aurora" aria-hidden><span /><span /><span /></div>
       <div className="md:grid md:min-h-screen md:grid-cols-[15.5rem_1fr]">
-        <aside className="sticky top-0 hidden h-screen flex-col gap-8 border-r border-rule px-4 py-6 md:flex">
+        <aside className="sticky top-0 hidden h-screen flex-col gap-8 border-r border-rule bg-surface/50 px-4 py-6 backdrop-blur-xl md:flex">
           <div className="px-2"><Logo /></div>
           <nav className="grid gap-1" aria-label="Herramientas">
             {TABS.map((t) => <NavButton key={t.id} id={t.id} label={t.label} active={tab === t.id} onClick={() => setTab(t.id)} />)}
@@ -95,16 +100,18 @@ export function App() {
           </div>
         </aside>
 
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-rule bg-paper/90 px-4 py-3 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-rule bg-paper/80 px-4 py-3 backdrop-blur-xl md:hidden">
           <Logo />
           <TikTokStatus compact />
         </header>
 
-        <main className="mx-auto w-full max-w-4xl px-4 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
-          <div className="mb-8 max-w-2xl">
-            <h1 className="display text-5xl md:text-6xl">{current.title}</h1>
-            <p className="mt-3 text-lg text-graphite">{current.lead}</p>
-          </div>
+        <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
+          {current.title && (
+            <div key={current.id} className="rise mb-8 max-w-2xl">
+              <h1 className="display text-5xl md:text-6xl">{current.title.split(" ").slice(0, -1).join(" ")} <span className="text-brand">{current.title.split(" ").at(-1)}</span></h1>
+              <p className="mt-3 text-lg text-graphite">{current.lead}</p>
+            </div>
+          )}
           {TABS.map(({ id }) =>
             // El historial se vuelve a montar (y recargar) cada vez que se abre.
             id === "history" && tab !== "history" ? null : (
@@ -113,7 +120,7 @@ export function App() {
           )}
         </main>
 
-        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-rule bg-surface/95 backdrop-blur md:hidden" aria-label="Herramientas">
+        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-rule bg-surface/85 backdrop-blur-xl md:hidden" aria-label="Herramientas">
           {TABS.map((t) => <NavButton key={t.id} compact id={t.id} label={t.short} active={tab === t.id} onClick={() => setTab(t.id)} />)}
         </nav>
       </div>

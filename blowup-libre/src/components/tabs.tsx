@@ -1,7 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { fmt, TikTokConnect, TikTokVideoPicker, useTikTok, type TikTokVideo } from "./tiktok";
-import { ErrorBox, Field, formData, inputCls, PlatformSelect, postJson, Submit } from "./ui";
+import { AiLoader, ErrorBox, Field, formData, inputCls, PlatformSelect, postJson, Submit } from "./ui";
+
+const STEPS = {
+  video: ["Subiendo tu video", "Gemini está viendo cada escena", "Midiendo el gancho y el ritmo", "Escribiendo mejoras y técnicas"],
+  tiktok: ["Leyendo las métricas del video", "Comparando con el resto de tu cuenta", "Revisando portada y caption", "Escribiendo mejoras y técnicas"],
+  ideas: ["Estudiando tu nicho", "Buscando ángulos que enganchan", "Escribiendo ganchos"],
+  script: ["Armando la estructura", "Escribiendo el gancho", "Dividiendo en escenas", "Puliendo el cierre"],
+  profile: ["Leyendo tu perfil", "Revisando tus últimos videos", "Calculando tus métricas", "Detectando patrones", "Priorizando mejoras", "Armando tu plan de 7 días"],
+};
 import {
   IdeasView, ProfileView, ScriptView, TikTokVideoView, VideoView,
   type IdeasResult, type ProfileResult, type ScriptResult, type TikTokVideoResult, type VideoResult,
@@ -19,7 +27,7 @@ function useRun<T>() {
   return { loading, error, result, run };
 }
 
-const form = "grid gap-5 rounded-2xl border border-rule bg-surface p-5 md:p-6";
+const form = "glass rise grid gap-5 rounded-2xl p-5 md:p-6";
 
 /** Sube el archivo directo a Gemini con la URL resumible que abrió el servidor. */
 function uploadToGemini(url: string, file: File, onProgress: (p: number) => void) {
@@ -102,6 +110,8 @@ function PublishedVideos() {
           <ErrorBox error={quick.error || full.error} />
         </section>
       )}
+      {quick.loading && <AiLoader steps={STEPS.tiktok} />}
+      {full.loading && <AiLoader steps={STEPS.video} stage={stage} />}
       {full.result && <><h2 className="display text-3xl">Análisis completo: video y métricas</h2><VideoView r={full.result} /></>}
       {quick.result && <TikTokVideoView r={quick.result} />}
     </div>
@@ -130,9 +140,9 @@ function UploadVideo() {
           <Field label="Plataforma"><PlatformSelect /></Field>
         </div>
         <Submit loading={loading}>Analizar video</Submit>
-        {stage && <p className="flex items-center gap-2 text-sm text-graphite"><span className="rec-dot h-2 w-2 rounded-full bg-rec" />{stage}</p>}
         <ErrorBox error={error} />
       </form>
+      {loading && <AiLoader steps={STEPS.video} stage={stage} />}
       {result && <VideoView r={result} />}
     </div>
   );
@@ -146,7 +156,7 @@ export function VideoTab() {
       {user ? (
         <>
           <PublishedVideos />
-          <details className="group rounded-2xl border border-dashed border-rule p-5">
+          <details className="group rounded-2xl border border-dashed border-rule bg-surface/40 p-5">
             <summary className="cursor-pointer font-semibold text-graphite marker:text-mute group-open:text-ink">Analizar un video que aún no publicas</summary>
             <div className="mt-4"><UploadVideo /></div>
           </details>
@@ -172,6 +182,7 @@ export function IdeasTab() {
         <Submit loading={loading}>Generar ideas</Submit>
         <ErrorBox error={error} />
       </form>
+      {loading && <AiLoader steps={STEPS.ideas} />}
       {result && <IdeasView r={result} />}
     </div>
   );
@@ -196,6 +207,7 @@ export function ScriptTab() {
         <Submit loading={loading}>Escribir guion</Submit>
         <ErrorBox error={error} />
       </form>
+      {loading && <AiLoader steps={STEPS.script} />}
       {result && <ScriptView r={result} />}
     </div>
   );
@@ -299,9 +311,9 @@ export function ProfileTab({ notice }: { notice?: string | null }) {
             <Submit loading={loading}>Analizar perfil completo</Submit>
           </>
         )}
-        {loading && <p className="flex items-center gap-2 text-sm text-graphite"><span className="rec-dot h-2 w-2 rounded-full bg-rec" />Analizando tu perfil. Puede tardar hasta un minuto.</p>}
         <ErrorBox error={error} />
       </form>
+      {loading && <AiLoader steps={STEPS.profile} />}
       {result && <ProfileView r={result} />}
     </div>
   );

@@ -29,6 +29,7 @@ export function TikTokProvider({ children }: { children: ReactNode }) {
   }, []);
   const logout = useCallback(async () => {
     await fetch("/api/tiktok/logout", { method: "POST" });
+    videosPromise = null;
     setMe((m) => m && { ...m, connected: false, user: undefined });
   }, []);
   return (
@@ -36,6 +37,17 @@ export function TikTokProvider({ children }: { children: ReactNode }) {
       {children}
     </TikTokContext.Provider>
   );
+}
+
+let videosPromise: Promise<TikTokVideo[]> | null = null;
+/** Videos de la cuenta, pedidos una sola vez y compartidos entre el panel y el selector. */
+export function loadVideos() {
+  videosPromise ??= fetch("/api/tiktok/videos").then(async (r) => {
+    const j = await r.json();
+    if (!r.ok) { videosPromise = null; throw new Error(j.error); }
+    return j.videos as TikTokVideo[];
+  });
+  return videosPromise;
 }
 
 export const fmt = (n?: number) => (n == null ? "—" : Intl.NumberFormat("es-MX", { notation: "compact" }).format(n));
@@ -61,7 +73,7 @@ export function TikTokStatus({ compact }: { compact?: boolean }) {
   if (!me) return null;
   if (!user) {
     return (
-      <a href="/api/tiktok/login" className={`inline-flex items-center gap-2 rounded-lg bg-ink font-semibold text-white hover:bg-black ${compact ? "px-3 py-1.5 text-sm" : "px-3 py-2.5"}`}>
+      <a href="/api/tiktok/login" className={`inline-flex items-center gap-2 rounded-xl bg-brand font-semibold text-white glow hover:brightness-110 ${compact ? "px-3 py-1.5 text-sm" : "px-3 py-2.5"}`}>
         <TikTokLogo /> {compact ? "Conectar" : "Conectar TikTok"}
       </a>
     );
@@ -69,7 +81,7 @@ export function TikTokStatus({ compact }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {user.avatar_url ? <img src={user.avatar_url} alt="" className="h-8 w-8 rounded-full" /> : <span className="h-8 w-8 rounded-full bg-rule" />}
+      {user.avatar_url ? <img src={user.avatar_url} alt="" className="h-8 w-8 rounded-full ring-2 ring-rec/70" /> : <span className="h-8 w-8 rounded-full bg-rule" />}
       {!compact && (
         <div className="min-w-0 leading-tight">
           <p className="truncate text-sm font-semibold">@{user.username}</p>
@@ -86,15 +98,15 @@ export function TikTokConnect({ notice, pitch }: { notice?: string | null; pitch
   const msg = notice ? NOTICES[notice] : null;
   return (
     <div className="grid gap-3">
-      {msg && <p role="status" className={`rounded-lg px-4 py-3 text-sm ${notice === "ok" ? "bg-good/10 text-good" : "bg-rec/5 text-ink"}`}>{msg}</p>}
-      {!me && <div className="h-[5.5rem] animate-pulse rounded-2xl bg-rule/60" aria-label="Revisando conexión con TikTok" />}
+      {msg && <p role="status" className={`rounded-lg px-4 py-3 text-sm ${notice === "ok" ? "bg-good/10 text-good" : "bg-rec/10 text-ink"}`}>{msg}</p>}
+      {!me && <div className="skeleton h-[5.5rem] rounded-2xl" aria-label="Revisando conexión con TikTok" />}
       {me && !u && (
         <Panel className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-md">
             <p className="font-bold">Conecta tu cuenta de TikTok</p>
             <p className="text-graphite">{pitch ?? "Leemos tu perfil, estadísticas y videos publicados. Solo lectura: nunca publicamos nada."}</p>
           </div>
-          <a href="/api/tiktok/login" className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-3 font-semibold text-white transition-colors hover:bg-black">
+          <a href="/api/tiktok/login" className="inline-flex items-center gap-2 rounded-xl bg-brand glow px-4 py-3 font-semibold text-white transition hover:brightness-110">
             <TikTokLogo /> Conectar con TikTok
           </a>
         </Panel>
@@ -102,7 +114,7 @@ export function TikTokConnect({ notice, pitch }: { notice?: string | null; pitch
       {u && (
         <Panel className="flex flex-wrap items-center gap-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {u.avatar_url && <img src={u.avatar_url} alt="" className="h-16 w-16 rounded-full" />}
+          {u.avatar_url && <img src={u.avatar_url} alt="" className="h-16 w-16 rounded-full ring-2 ring-rec ring-offset-2 ring-offset-surface" />}
           <div className="min-w-[9rem] flex-1">
             <p className="text-lg font-bold">{u.display_name}{u.is_verified && <span className="ml-1 text-signal" title="Verificado">✓</span>}</p>
             <p className="text-graphite">@{u.username}</p>
@@ -129,34 +141,31 @@ export function TikTokVideoPicker({ selected, onSelect }: { selected?: string; o
   const [shown, setShown] = useState(15);
   useEffect(() => {
     let alive = true;
-    fetch("/api/tiktok/videos")
-      .then(async (r) => {
-        const j = await r.json();
-        if (!r.ok) throw new Error(j.error);
-        if (alive) setVideos(j.videos);
-      })
+    loadVideos()
+      .then((v) => alive && setVideos(v))
       .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)));
     return () => { alive = false; };
   }, []);
   if (error) return <p role="alert" className="text-sm text-rec">{error}</p>;
   if (!videos) return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5" aria-label="Cargando tus videos">
-      {Array.from({ length: 10 }, (_, i) => <div key={i} className="aspect-[9/16] animate-pulse rounded-xl bg-rule/60" />)}
+      {Array.from({ length: 10 }, (_, i) => <div key={i} className="skeleton aspect-[9/16]" />)}
     </div>
   );
   if (!videos.length) return <p className="text-graphite">Tu cuenta aún no tiene videos públicos. Publica uno o sube un archivo abajo.</p>;
   return (
     <div className="grid gap-3">
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
-      {videos.slice(0, shown).map((v) => (
+      {videos.slice(0, shown).map((v, i) => (
         <button
           key={v.id}
+          style={{ ["--i" as string]: i % 15 }}
           type="button"
           onClick={() => onSelect(v)}
-          className={`group relative aspect-[9/16] overflow-hidden rounded-xl bg-ink text-left outline-none ring-offset-2 ring-offset-surface transition focus-visible:ring-2 focus-visible:ring-rec ${selected === v.id ? "ring-[3px] ring-rec" : "hover:opacity-90"}`}
+          className={`group relative aspect-[9/16] overflow-hidden rise rounded-xl bg-raised text-left outline-none ring-offset-2 ring-offset-surface transition focus-visible:ring-2 focus-visible:ring-rec ${selected === v.id ? "ring-[3px] ring-rec" : "hover:-translate-y-1 hover:shadow-[0_12px_30px_-10px_#ff2e7e88]"}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {v.cover_image_url && <img src={v.cover_image_url} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />}
+          {v.cover_image_url && <img src={v.cover_image_url} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-2 pt-8">
             <p className="line-clamp-2 text-[11px] leading-tight text-white/85">{v.title || v.video_description}</p>
             <p className="figure mt-1 flex items-center gap-1 text-sm text-white"><svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor" aria-hidden><path d="M7 4v16l13-8z" /></svg>{fmt(v.view_count)}</p>
