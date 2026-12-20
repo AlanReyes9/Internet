@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Analiza videos, genera ideas y guiones para TikTok, Reels y Shorts gratis con Gemini.",
 };
 
-export const viewport: Viewport = { themeColor: "#0D0C1C" };
+export const viewport: Viewport = { themeColor: "#070B16" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

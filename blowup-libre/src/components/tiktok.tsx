@@ -146,7 +146,7 @@ export function TikTokVideoPicker({ selected, onSelect }: { selected?: string; o
       .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)));
     return () => { alive = false; };
   }, []);
-  if (error) return <p role="alert" className="text-sm text-rec">{error}</p>;
+  if (error) return <p role="alert" className="text-sm text-bad">{error}</p>;
   if (!videos) return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5" aria-label="Cargando tus videos">
       {Array.from({ length: 10 }, (_, i) => <div key={i} className="skeleton aspect-[9/16]" />)}
@@ -162,7 +162,7 @@ export function TikTokVideoPicker({ selected, onSelect }: { selected?: string; o
           style={{ ["--i" as string]: i % 15 }}
           type="button"
           onClick={() => onSelect(v)}
-          className={`group relative aspect-[9/16] overflow-hidden rise rounded-xl bg-raised text-left outline-none ring-offset-2 ring-offset-surface transition focus-visible:ring-2 focus-visible:ring-rec ${selected === v.id ? "ring-[3px] ring-rec" : "hover:-translate-y-1 hover:shadow-[0_12px_30px_-10px_#ff2e7e88]"}`}
+          className={`group relative aspect-[9/16] overflow-hidden rise rounded-xl bg-raised text-left outline-none ring-offset-2 ring-offset-surface transition focus-visible:ring-2 focus-visible:ring-rec ${selected === v.id ? "ring-[3px] ring-rec" : "hover:-translate-y-1 hover:shadow-[0_12px_30px_-10px_#2f8bff88]"}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {v.cover_image_url && <img src={v.cover_image_url} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />}

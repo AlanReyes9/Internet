@@ -125,7 +125,7 @@ const VERDICT: Record<string, string> = {
   viral: "bg-good text-white",
   "por encima del promedio": "bg-good/15 text-good",
   promedio: "bg-warn/15 text-warn",
-  "por debajo del promedio": "bg-rec/10 text-rec",
+  "por debajo del promedio": "bg-bad/10 text-bad",
 };
 
 export function TikTokVideoView({ r }: { r: TikTokVideoResult }) {
@@ -158,7 +158,7 @@ export function TikTokVideoView({ r }: { r: TikTokVideoResult }) {
   );
 }
 
-const LEVEL: Record<string, string> = { fácil: "text-good", media: "text-warn", difícil: "text-rec" };
+const LEVEL: Record<string, string> = { fácil: "text-good", media: "text-warn", difícil: "text-bad" };
 
 export function IdeasView({ r }: { r: IdeasResult }) {
   return (
@@ -208,7 +208,7 @@ export function ScriptView({ r }: { r: ScriptResult }) {
   );
 }
 
-const PRIORITY: Record<string, string> = { alta: "bg-rec text-white", media: "bg-warn/15 text-warn", baja: "bg-paper text-graphite" };
+const PRIORITY: Record<string, string> = { alta: "bg-bad text-white", media: "bg-warn/15 text-warn", baja: "bg-paper text-graphite" };
 const SCORE_LABELS = { bio_y_branding: "Bio y branding", ganchos: "Ganchos", consistencia: "Consistencia", engagement: "Engagement", claridad_de_nicho: "Claridad de nicho" };
 
 export function ProfileView({ r }: { r: ProfileResult }) {

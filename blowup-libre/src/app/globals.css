@@ -8,18 +8,20 @@
 @theme {
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #0d0c1c;
-  --color-surface: #16142b;
-  --color-raised: #1e1b38;
-  --color-ink: #f5f3ff;
-  --color-graphite: #b9b5d3;
-  --color-mute: #807b9e;
-  --color-rule: #2c2848;
-  --color-rec: #ff2e7e;
-  --color-rec-deep: #e0135f;
-  --color-flame: #ff7a1a;
-  --color-spark: #ffc93c;
-  --color-signal: #2ee6d6;
+  --color-paper: #070b16;
+  --color-surface: #0e1527;
+  --color-raised: #152037;
+  --color-ink: #f2f7ff;
+  --color-graphite: #a9b8d6;
+  --color-mute: #6c7c9e;
+  --color-rule: #1f2d4a;
+  --color-rec: #2f8bff;
+  --color-rec-deep: #1d5fe0;
+  --color-flame: #1ec8ff;
+  --color-spark: #7fe3ff;
+  --color-signal: #22d3ee;
+  --color-bad: #ff5470;
+  --color-indigo: #4f46e5;
   --color-good: #3ddc97;
   --color-warn: #ffb547;
 }
@@ -51,10 +53,10 @@ body {
 
 /* La explosión del logo como degradado reutilizable. */
 .bg-brand {
-  background-image: linear-gradient(120deg, var(--color-flame), var(--color-rec) 55%, #c026d3);
+  background-image: linear-gradient(120deg, var(--color-flame), var(--color-rec) 55%, var(--color-indigo));
 }
 .text-brand {
-  background-image: linear-gradient(100deg, var(--color-spark), var(--color-flame) 35%, var(--color-rec) 75%);
+  background-image: linear-gradient(100deg, var(--color-spark), var(--color-flame) 35%, var(--color-rec) 80%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -65,7 +67,7 @@ body {
 .glass {
   background:
     linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    linear-gradient(140deg, #ffffff1f, #ffffff08 40%, #ff2e7e33) border-box;
+    linear-gradient(140deg, #ffffff1f, #ffffff08 40%, #2f8bff40) border-box;
   border: 1px solid transparent;
 }
 
@@ -80,7 +82,7 @@ body {
 .aurora span { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.32; animation: drift 22s ease-in-out infinite alternate; }
 .aurora span:nth-child(1) { width: 38rem; height: 38rem; left: -10rem; top: -14rem; background: var(--color-rec); }
 .aurora span:nth-child(2) { width: 30rem; height: 30rem; right: -8rem; top: 10rem; background: var(--color-flame); animation-delay: -7s; opacity: 0.22; }
-.aurora span:nth-child(3) { width: 26rem; height: 26rem; left: 35%; bottom: -14rem; background: #7c3aed; animation-delay: -14s; opacity: 0.25; }
+.aurora span:nth-child(3) { width: 26rem; height: 26rem; left: 35%; bottom: -14rem; background: var(--color-indigo); animation-delay: -14s; opacity: 0.25; }
 @keyframes drift {
   0% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(4rem, 3rem) scale(1.12); }
@@ -121,7 +123,7 @@ body {
 .ring-arc { animation: ring-in 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 /* Logo que respira mientras la IA trabaja. */
-@keyframes boom { 0%, 100% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 #ff2e7e00); } 50% { transform: scale(1.08) rotate(-4deg); filter: drop-shadow(0 0 18px #ff2e7e99); } }
+@keyframes boom { 0%, 100% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 #1ec8ff00); } 50% { transform: scale(1.08) rotate(-4deg); filter: drop-shadow(0 0 18px #1ec8ffaa); } }
 .boom { animation: boom 1.6s ease-in-out infinite; }
 @keyframes orbit { to { transform: rotate(360deg); } }
 .orbit { animation: orbit 2.4s linear infinite; }

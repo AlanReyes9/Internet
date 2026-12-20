@@ -50,7 +50,7 @@ export function Submit({ loading, children }: { loading: boolean; children: Reac
 export function ErrorBox({ error }: { error: string | null }) {
   if (!error) return null;
   return (
-    <p role="alert" className="rounded-lg border-l-4 border-rec bg-rec/10 px-4 py-3 text-sm text-ink">
+    <p role="alert" className="rounded-lg border-l-4 border-bad bg-bad/10 px-4 py-3 text-sm text-ink">
       {error}
     </p>
   );
@@ -76,7 +76,7 @@ export function Card({ title, children, className = "", aside }: { title?: strin
   );
 }
 
-export const tone = (v: number) => (v >= 75 ? "text-good" : v >= 50 ? "text-warn" : "text-rec");
+export const tone = (v: number) => (v >= 75 ? "text-good" : v >= 50 ? "text-warn" : "text-bad");
 
 /**
  * Puntaje dibujado como barra de reproducción de video: la parte "reproducida" en rojo,
@@ -90,7 +90,7 @@ export function Scrubber({ value, size = "sm" }: { value: number; size?: "sm" | 
       <div className={`relative w-full rounded-full bg-rule ${lg ? "h-2.5" : "h-1.5"}`}>
         <div className="scrub-fill bg-brand absolute inset-y-0 left-0 rounded-full" style={{ width: `${v}%` }} />
         <div
-          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-spark shadow-[0_0_12px_#ffc93c] ${lg ? "h-5 w-5" : "h-3 w-3"}`}
+          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-spark shadow-[0_0_12px_#7fe3ff] ${lg ? "h-5 w-5" : "h-3 w-3"}`}
           style={{ left: `${v}%` }}
         />
       </div>
@@ -113,7 +113,7 @@ export function Score({ value, label }: { value: number; label?: string }) {
         <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
           <defs>
             <linearGradient id="score-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#ffc93c" /><stop offset="45%" stopColor="#ff7a1a" /><stop offset="100%" stopColor="#ff2e7e" />
+              <stop offset="0%" stopColor="#7fe3ff" /><stop offset="45%" stopColor="#1ec8ff" /><stop offset="100%" stopColor="#2f8bff" />
             </linearGradient>
           </defs>
           <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-rule)" strokeWidth="10" />

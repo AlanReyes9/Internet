@@ -56,7 +56,7 @@ function ViewsChart({ videos }: { videos: TikTokVideo[] | null }) {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="font-bold">Vistas de tus últimos videos</h2>
-          <p className="text-sm text-graphite">El más alto, en amarillo. Pasa el cursor para ver cada uno.</p>
+          <p className="text-sm text-graphite">El más alto, resaltado. Pasa el cursor para ver cada uno.</p>
         </div>
         {best && <p className="text-sm text-graphite">Récord: <span className="figure text-lg text-spark">{fmt(best.view_count)}</span></p>}
       </div>
@@ -67,7 +67,7 @@ function ViewsChart({ videos }: { videos: TikTokVideo[] | null }) {
               return (
                 <div key={v.id} className="group relative flex h-full flex-1 items-end">
                   <div
-                    className={`bar-grow w-full rounded-t-md transition group-hover:brightness-125 ${v.id === best?.id ? "bg-gradient-to-t from-flame to-spark shadow-[0_0_20px_#ffc93c66]" : "bg-gradient-to-t from-rec/70 to-flame/80"}`}
+                    className={`bar-grow w-full rounded-t-md transition group-hover:brightness-125 ${v.id === best?.id ? "bg-gradient-to-t from-flame to-spark shadow-[0_0_20px_#7fe3ff66]" : "bg-gradient-to-t from-rec/70 to-flame/80"}`}
                     style={{ height: `${h}%`, animationDelay: `${i * 50}ms` }}
                   />
                   <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max max-w-[12rem] -translate-x-1/2 rounded-lg bg-raised px-2.5 py-1.5 text-xs shadow-lg group-hover:block">
@@ -154,10 +154,10 @@ function Recent({ go }: { go: Go }) {
 }
 
 const TOOLS = [
-  { id: "profile", icon: PATHS.profile, title: "Auditar mi perfil", text: "Nicho, métricas, mejoras priorizadas y plan de 7 días.", accent: "from-rec to-fuchsia-600" },
+  { id: "profile", icon: PATHS.profile, title: "Auditar mi perfil", text: "Nicho, métricas, mejoras priorizadas y plan de 7 días.", accent: "from-rec to-indigo" },
   { id: "video", icon: PATHS.video, title: "Analizar un video", text: "Puntaje viral, gancho, ritmo y qué cambiar.", accent: "from-flame to-rec" },
   { id: "ideas", icon: PATHS.ideas, title: "Generar ideas", text: "Ocho ideas con gancho y formato para tu nicho.", accent: "from-spark to-flame" },
-  { id: "script", icon: PATHS.script, title: "Escribir un guion", text: "Escenas con lo que dices y lo que se ve.", accent: "from-signal to-violet-500" },
+  { id: "script", icon: PATHS.script, title: "Escribir un guion", text: "Escenas con lo que dices y lo que se ve.", accent: "from-signal to-indigo" },
 ] as const;
 
 export function Dashboard({ go }: { go: Go }) {
@@ -221,7 +221,7 @@ export function Dashboard({ go }: { go: Go }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi i={1} icon={PATHS.users} label="Seguidores" accent="bg-rec" value={user?.follower_count ?? null} format={compact} hint={user ? `Sigues a ${fmt(user.following_count)}` : "Conecta TikTok"} />
         <Kpi i={2} icon={PATHS.heart} label="Likes totales" accent="bg-flame" value={user?.likes_count ?? null} format={compact} hint={user ? `${fmt(user.video_count)} videos publicados` : "Conecta TikTok"} />
-        <Kpi i={3} icon={PATHS.eye} label="Vistas promedio" accent="bg-violet-500" value={avgViews} format={compact} hint={loadingStats ? "Calculando…" : vids ? `Últimos ${vids.length} videos` : "Conecta TikTok"} />
+        <Kpi i={3} icon={PATHS.eye} label="Vistas promedio" accent="bg-indigo" value={avgViews} format={compact} hint={loadingStats ? "Calculando…" : vids ? `Últimos ${vids.length} videos` : "Conecta TikTok"} />
         <Kpi i={4} icon={PATHS.bolt} label="Interacción" accent="bg-signal" value={avgEr} format={(n) => n.toFixed(1)} suffix="%" hint={avgEr == null ? (loadingStats ? "Calculando…" : "Conecta TikTok") : avgEr >= 6 ? "Por encima de lo típico" : avgEr >= 3 ? "En el rango típico" : "Por debajo de lo típico"} />
       </div>
 
@@ -238,7 +238,7 @@ export function Dashboard({ go }: { go: Go }) {
         <div className="grid grid-cols-2 gap-3">
           {TOOLS.map((t, i) => (
             <button key={t.id} onClick={() => go(t.id)} style={{ ["--i" as string]: 6 + i }}
-              className="glass rise group flex flex-col gap-3 rounded-2xl p-4 text-left sm:p-5 transition hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_#ff2e7e99]">
+              className="glass rise group flex flex-col gap-3 rounded-2xl p-4 text-left sm:p-5 transition hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_#2f8bff99]">
               <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg ${t.accent}`}><Svg d={t.icon} /></span>
               <span>
                 <span className="flex items-center gap-2 font-bold">{t.title}<Svg d={PATHS.arrow} className="h-4 w-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" /></span>
